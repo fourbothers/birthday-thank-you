@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Birthday Thank You</title>
+    <style>
+        /* 
+         * RESET & BASE STYLES 
+         */
+        :root {
+            --primary: #ff5fa2;
+            --primary-light: #fff0f6;
+            --text-dark: #1c1c1e;
+            --text-gray: #8e8e93;
+            --bg-color: #ffffff;
+            --surface: #f2f2f7;
+            --shadow: 0 4px 20px rgba(0,0,0,0.08);
+            --radius: 16px;
+            --anim-speed: 0.6s;
+            --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: var(--font-stack);
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            height: 100vh;
+            overflow: hidden; /* Prevent scrolling initially */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 
+         * UTILITIES & ANIMATIONS 
+         */
+        .hidden { display: none !important; }
+        .fade-in { animation: fadeIn var(--anim-speed) ease forwards; }
+        .slide-up { animation: slideUp var(--anim-speed) cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .pop-in { animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes popIn { from { opacity: 0; transform: scale(0.5); } to { opacity: 1; transform: scale(1); } }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+
+        /* 
+         * SCREENS CONTAINER 
+         */
+        #app {
+            width: 100%;
+            max-width: 450px; /* Mobile width constraint */
+            height: 100%;
+            position: relative;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        /* 
+         * 1. WELCOME SCREEN 
+         */
+        .welcome-container {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, var(--text-dark), var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.subtitle {
+            font-size: 16px;
+            color: var(--text-gray);
+            margin-bottom: 40px;
+        }
+
+        .input-group {
+            width: 100%;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        input {
+            width: 100%;
+            padding: 16px 20px;
+            border-radius: 30px;
+            border: 1px solid #e5e5ea;
+            background: var(--surface);
+            font-size: 17px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            background: #fff;
+            box-shadow: 0 0 0 4px var(--primary-light);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border-radius: 30px;
+            border: none;
+            background: var(--primary);
+            color: white;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            box-shadow: 0 4px 15px rgba(255, 95, 162, 0.4);
+        }
+
+        .btn:active { transform: scale(0.98); }
+
+        /* 
+         * 2. FACEBOOK STYLE POST CARD 
+         */
+        .post-container {
+            padding-top: 20px;
+            padding-bottom: 80px;
+        }
+
+        .fb-card {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            border: 1px solid rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+        }
+
+        .avatar-circle {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #e1e4e8;
+            margin-right: 12px;
+            overflow: hidden;
+        }
+        
+        .avatar-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .user-info h3 {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .user-info span {
+            font-size: 13px;
+            color: var(--text-gray);
+        }
+
+        .card-content {
+            width: 100%;
+            min-height: 250px;
+            background: #f0f2f5;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Skeleton Loading Effect */
+        .skeleton {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            background: linear-gradient(90deg, #f0f2f5 25%, #e1e4e8 50%, #f0f2f5 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+
+        .post-image {
+            width: 100%;
+            height: auto;
+            display: block;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            position: relative;
+            z-index: 2;
+        }
+
+        .reaction-bar {
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .reactions {
+            display: flex;
+            gap: -5px;
+        }
+
+        .reaction-icon {
+            width: 24px;
+            height: 24px;
+            border: 2px solid white;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .fb-actions {
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-gray);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .caption-area {
+            padding: 10px 16px 16px;
+            font-size: 15px;
+            color: var(--text-dark);
+            line-height: 1.4;
+        }
+
+        /* 
+         * 3. GIFT BOX SECTION 
+         */
+        .gift-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 60vh;
+            text-align: center;
+        }
+
+        .gift-box-svg {
+            width: 150px;
+            height: 150px;
+            cursor: pointer;
+            animation: float 3s ease-in-out infinite;
+            transform-origin: bottom center;
+        }
+
+        .shake {
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+
+        .tap-hint {
+            margin-top: 20px;
+            color: var(--text-gray);
+            font-size: 14px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .message-reveal {
+            margin-top: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            max-width: 90%;
+        }
+
+        .final-msg {
+            font-size: 18px;
+            color: var(--text-dark);
+            font-weight: 500;
+        }
+
+        /* CONFETTI (Canvas) */
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="confetti"></canvas>
+
+    <div id="app">
+        <!-- 1. WELCOME SCREEN -->
+        <div id="welcome-screen" class="welcome-container slide-up">
+            <h1>Thank You!</h1>
+            <p class="subtitle">For wishing me on my birthday 🎉</p>
+            
+            <div class="input-group">
+                <input type="text" id="nameInput" placeholder="Enter your name" autocomplete="off">
+            </div>
+            
+            <button class="btn" onclick="handleNameSubmit()">Continue</button>
+        </div>
+
+        <!-- 2. POST DISPLAY SCREEN (Initially Hidden) -->
+        <div id="post-screen" class="post-container hidden">
+            <!-- Content injected via JS -->
+        </div>
+
+        <!-- 3. GIFT / MESSAGE SCREEN (Initially Hidden) -->
+        <div id="gift-screen" class="gift-wrapper hidden">
+            <div id="gift-box" class="gift-box-svg" onclick="openGift()">
+                <!-- Minimal SVG Gift Box -->
+                <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Box Body -->
+                    <rect x="40" y="80" width="120" height="100" rx="4" fill="#FF5FA2"/>
+                    <!-- Lid -->
+                    <rect x="30" y="60" width="140" height="30" rx="2" fill="#FF85B6"/>
+                    <!-- Ribbon Vertical -->
+                    <rect x="90" y="80" width="20" height="100" fill="#FFF0F6"/>
+                    <rect x="90" y="60" width="20" height="30" fill="#FFFFFF"/>
+                    <!-- Bow -->
+                    <path d="M100 60C100 60 80 20 60 40C45 55 90 60 100 60Z" fill="#FF5FA2"/>
+                    <path d="M100 60C100 60 120 20 140 40C155 55 110 60 100 60Z" fill="#FF5FA2"/>
+                    <circle cx="100" cy="60" r="8" fill="#FFF0F6"/>
+                </svg>
+            </div>
+            <p class="tap-hint fade-in">Tap to open</p>
+            
+            <div id="message-card" class="message-reveal hidden">
+                <p id="typed-message" class="final-msg"></p>
+            </div>
+        </div>
+    </div>
+
+<script>
+    // ---------------------------------------------------------
+    // DATA CONFIGURATION
+    // ---------------------------------------------------------
+    
+    // Combined list of all people who have photos (Posts + Message people)
+    const database = [
+        // Birthday Wish Posts
+        { name: "Rebisha Subedi", img: "https://image2url.com/r2/default/images/1771249499235-8a1b4d85-ca0a-4b99-a1cb-6477daf4d673.jpg" },
+        { name: "Suzan Bhattrai", img: "https://image2url.com/r2/default/images/1771249534483-c3574df7-df36-4a91-8d0d-f696314a0f13.jpg" },
+        { name: "Subodh Ghimire", img: "https://image2url.com/r2/default/images/1771249694403-883b3e41-3773-44c4-8442-94d99f2d025c.jpg" },
+        { name: "RUPA Subedi", img: "https://image2url.com/r2/default/images/1771249735619-bcc8ab0c-be63-4124-89bd-2105ff5f4858.jpg" },
+        { name: "Subekxya Ghimire", img: "https://image2url.com/r2/default/images/1771249786257-2204f224-9f99-40cb-b12d-19788838c2ab.jpg" },
+        { name: "Saugat Sanzel", img: "https://image2url.com/r2/default/images/1771249812919-42b23998-b43e-4a11-aa31-49a2d0c28244.jpg" },
+        { name: "Kaushal Subedi", img: "https://image2url.com/r2/default/images/1771249838718-c615a6fe-3e47-48bf-ba09-1c5388ab9312.jpg" },
+        { name: "Bedu बेदप्रसाद", img: "https://image2url.com/r2/default/images/1771249861581-f1bd514c-b742-4253-ba08-2d00d2532e83.jpg" },
+        { name: "Salina Bhattrai", img: "https://image2url.com/r2/default/images/1771249907077-5cbaac66-2343-445d-a1ff-5be07d655547.jpg" },
+        { name: "Kushal Subedi", img: "https://image2url.com/r2/default/images/1771249948687-5e16fdde-9cbc-44c2-a059-e5b32d201895.jpg" },
+        { name: "Tika Subedi", img: "https://image2url.com/r2/default/images/1771249971585-2c51bbf8-9e8b-42f4-a687-00258e0db296.jpg" },
+        { name: "Chandrakala चन्द्रकला", img: "https://image2url.com/r2/default/images/1771250276920-b614c031-e449-4139-a5f6-ba1a2d17ff80.jpg" },
+        { name: "Sujata सुजता", img: "https://image2url.com/r2/default/images/1771250362293-928f7073-d9fa-495e-aa94-bdd0e2649b8c.jpg" },
+        { name: "Harka हर्क", img: "https://image2url.com/r2/default/images/1771250616124-a79cffe8-393b-4028-ae76-310f4e240b21.jpg" },
+        // Birthday Wish Messages (Used for Gift Logic but they have images, so treat as posts if matched)
+        { name: "Punam Aacharya", img: "https://image2url.com/r2/default/images/1771250692281-60a3418a-e107-44e7-9539-936b80d47d09.jpg" },
+        { name: "Manu mama", img: "https://image2url.com/r2/default/images/1771249991345-62594e2a-142d-492e-96ac-f9ce3ea5e74a.jpg" },
+        { name: "Jay Dhami", img: "https://image2url.com/r2/default/images/1771250062035-24c615d6-8af5-4d9f-b2a2-3f0b330340b6.jpg" },
+        { name: "Sagun Pulami", img: "https://image2url.com/r2/default/images/1771250086195-6a55c98a-486f-49dd-b30a-ee57db503367.jpg" },
+        { name: "Manzil Subedi", img: "https://image2url.com/r2/default/images/1771250110290-3bcd4651-dab2-410f-b426-bb477d59c56d.jpg" },
+        { name: "Mausam Subedi", img: "https://image2url.com/r2/default/images/1771250132220-1d67a98f-7c0a-4c4b-bd24-ffa9aeb34626.jpg" },
+        { name: "Aakansha Xettri", img: "https://image2url.com/r2/default/images/1771250206338-2dd09954-bd0d-4e81-8d9d-871775320bd2.jpg" }
+    ];
+
+    const surpriseMessages = [
+        "Your wish truly made my day 💖",
+        "Some people make birthdays unforgettable — you’re one of them ✨",
+        "Cake is temporary, memories are forever 🎂",
+        "Thank you for being part of my happiness 🤍",
+        "Your words mean the world to me! 🌸"
+    ];
+
+    // ---------------------------------------------------------
+    // APP STATE & ELEMENTS
+    // ---------------------------------------------------------
+    const app = {
+        userName: "",
+        matchedUser: null
+    };
+
+    const screens = {
+        welcome: document.getElementById('welcome-screen'),
+        post: document.getElementById('post-screen'),
+        gift: document.getElementById('gift-screen')
+    };
+
+    // ---------------------------------------------------------
+    // FUNCTIONS
+    // ---------------------------------------------------------
+
+    function handleNameSubmit() {
+        const input = document.getElementById('nameInput');
+        const rawName = input.value.trim();
+
+        if (!rawName) return;
+
+        app.userName = rawName;
+        
+        // Match Logic: Check if input is contained within any database name (Case Insensitive)
+        // or if database name is contained in input
+        app.matchedUser = database.find(user => {
+            const uName = user.name.toLowerCase();
+            const iName = rawName.toLowerCase();
+            return uName.includes(iName) || iName.includes(uName);
+        });
+
+        // Transition Logic
+        screens.welcome.style.opacity = '0';
+        setTimeout(() => {
+            screens.welcome.classList.add('hidden');
+            
+            if (app.matchedUser) {
+                // If Match: Show Post UI
+                renderPost(app.matchedUser);
+                screens.post.classList.remove('hidden');
+            } else {
+                // If No Match: Show Gift Box Logic DIRECTLY (No fake post)
+                screens.gift.classList.remove('hidden');
+                screens.gift.classList.add('slide-up');
+            }
+        }, 500);
+    }
+
+    function renderPost(user) {
+        // Construct the Post HTML with JS to ensure data binding
+        const html = `
+            <div class="fb-card slide-up">
+                <!-- Header -->
+                <div class="card-header">
+                    <div class="avatar-circle">
+                        <img src="${user.img}" alt="Profile">
+                    </div>
+                    <div class="user-info">
+                        <h3>${user.name}</h3>
+                        <span>Birthday wish &bull; Just now</span>
+                    </div>
+                </div>
+
+                <!-- Content -->
+                <div class="card-content">
+                    <div class="skeleton"></div>
+                    <img src="${user.img}" class="post-image" onload="this.style.opacity='1'; this.previousElementSibling.style.display='none'">
+                </div>
+
+                <!-- Reactions -->
+                <div class="reaction-bar">
+                    <div class="reactions">
+                        <!-- Apple Style SVG Icons -->
+                        <div class="reaction-icon" style="z-index:3; background:#ff5fa2;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                        </div>
+                        <div class="reaction-icon" style="z-index:2; background:#2D88FF; margin-left:-8px;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-1.91l-.01-.01L23 10z"/></svg>
+                        </div>
+                    </div>
+                    <span style="font-size:13px; color:#8e8e93;">You and 84 others</span>
+                </div>
+
+                <!-- Actions -->
+                <div class="fb-actions">
+                    <div class="action-btn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                        Like
+                    </div>
+                    <div class="action-btn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+                        Comment
+                    </div>
+                </div>
+
+                <!-- Footer / Caption -->
+                <div class="caption-area">
+                    <strong>${user.name}</strong> Thank you so much for the lovely birthday wish! 💖 <br><br>
+                    <small style="color:var(--primary); font-weight:600;" onclick="showGiftFromPost()">Tap for a surprise ✨</small>
+                </div>
+            </div>
+        `;
+        screens.post.innerHTML = html;
+    }
+
+    // Transition from Post to Gift (Optional interaction)
+    function showGiftFromPost() {
+        screens.post.style.opacity = '0';
+        setTimeout(() => {
+            screens.post.classList.add('hidden');
+            screens.gift.classList.remove('hidden');
+            screens.gift.classList.add('slide-up');
+        }, 500);
+    }
+
+    // Gift Box Logic
+    let giftOpened = false;
+
+    function openGift() {
+        if (giftOpened) return;
+        giftOpened = true;
+
+        const box = document.getElementById('gift-box');
+        const hint = document.querySelector('.tap-hint');
+        const msgCard = document.getElementById('message-card');
+        const textElement = document.getElementById('typed-message');
+
+        // 1. Shake Animation
+        box.classList.add('shake');
+
+        // 2. Explode & Reveal
+        setTimeout(() => {
+            box.style.transform = "scale(1.2) rotate(10deg)";
+            box.style.opacity = "0";
+            hint.style.display = 'none';
+            
+            // Trigger Confetti
+            fireConfetti();
+
+            // Show Message Box
+            msgCard.classList.remove('hidden');
+            msgCard.classList.add('pop-in');
+
+            // Select random message
+            const randomMsg = surpriseMessages[Math.floor(Math.random() * surpriseMessages.length)];
+            
+            // Typewriter effect
+            typeWriter(textElement, randomMsg, 0);
+
+        }, 500);
+    }
+
+    function typeWriter(element, text, index) {
+        if (index < text.length) {
+            element.innerHTML += text.charAt(index);
+            setTimeout(() => typeWriter(element, text, index + 1), 50);
+        }
+    }
+
+    // ---------------------------------------------------------
+    // CONFETTI LOGIC (Vanilla JS)
+    // ---------------------------------------------------------
+    function fireConfetti() {
+        const canvas = document.getElementById("confetti");
+        const ctx = canvas.getContext("2d");
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const particles = [];
+        const colors = ['#ff5fa2', '#ff85b6', '#ffd700', '#87ceeb'];
+
+        function createParticle() {
+            return {
+                x: window.innerWidth / 2,
+                y: window.innerHeight / 2,
+                r: Math.random() * 6 + 2,
+                dx: (Math.random() - 0.5) * 15,
+                dy: (Math.random() - 0.5) * 15,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                life: 100
+            };
+        }
+
+        for (let i = 0; i < 80; i++) {
+            particles.push(createParticle());
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, index) => {
+                p.x += p.dx;
+                p.y += p.dy;
+                p.dy += 0.2; // Gravity
+                p.life--;
+                p.r = Math.max(0, p.r - 0.05);
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = p.color;
+                ctx.fill();
+
+                if (p.life <= 0) particles.splice(index, 1);
+            });
+
+            if (particles.length > 0) requestAnimationFrame(animate);
+        }
+        animate();
+    }
+
+</script>
+</body>
+</html>
